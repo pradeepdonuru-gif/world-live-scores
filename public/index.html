@@ -292,29 +292,21 @@ activeSport = e.target.dataset.sport;
 renderScores();
 });
 async function fetchLiveUpdates() {
-try {
-const res = await fetch("/api/live-scores");
-const data = await res.json();
-if (data.matches) {
-let scoreChanged = false;
-data.matches.forEach((m) => {
-const sig = ${m.scoreA}-${m.scoreB};
-if (previousScores.has(m.id) && previousScores.get(m.id) !== sig) {
-scoreChanged = true;
+  try {
+    const res = await fetch("/api/live-scores");
+    const data = await res.json();
+    if (data.matches && data.matches.length > 0) {
+      matches = data.matches;
+      renderScores();
+    }
+    document.getElementById("lastUpdated").textContent = `Synced: ${new Date().toLocaleTimeString()}`;
+  } catch (err) {
+    console.error("Failed to sync scores:", err);
+  }
 }
-previousScores.set(m.id, sig);
-});
-if (scoreChanged) playScoreChime();
-matches = data.matches;
-renderScores();
-}
-document.getElementById("lastUpdated").textContent = ● Synced ${new Date().toLocaleTimeString()};
-} catch (err) {
-console.error("Sync error:", err);
-}
-}
-fetchLiveUpdates();
-setInterval(fetchLiveUpdates, 20000);
+
+fetchLiveUpdates(); // Load immediately when page opens
+setInterval(fetchLiveUpdates, 15000); // Check your local server every 15s
 </script>
 </body>
 </html>
