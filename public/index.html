@@ -8,199 +8,56 @@
   <link rel="preconnect" href="https://googleapis.com" />
   <link href="https://googleapis.com" rel="stylesheet" />
   <style>
-    :root {
-      --bg: #070b14;
-      --surface: #0f172a;
-      --card: rgba(30, 41, 59, 0.72);
-      --card-hover: rgba(30, 41, 59, 0.95);
-      --accent: #10b981;
-      --accent-glow: rgba(16, 185, 129, 0.25);
-      --live: #f43f5e;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --border: rgba(148, 163, 184, 0.16);
-    }
+    :root { --bg: #070b14; --card: rgba(30, 41, 59, 0.78); --accent: #10b981; --live: #f43f5e; --text: #f8fafc; --muted: #94a3b8; --border: rgba(148, 163, 184, 0.16); }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', system-ui, sans-serif; }
-    body {
-      background: radial-gradient(circle at top center, #111c35 0%, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      backdrop-filter: blur(14px);
-      background: rgba(7, 11, 20, 0.82);
-      border-bottom: 1px solid var(--border);
-    }
-    .header-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0.9rem 1.25rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-    .logo { font-size: 1.4rem; font-weight: 900; letter-spacing: -0.6px; display: flex; align-items: center; gap: 0.5rem; }
-    .logo-badge { background: linear-gradient(135deg, #10b981, #059669); color: #020617; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; font-weight: 800; }
-    .sync-pill {
-      display: flex; align-items: center; gap: 6px;
-      background: rgba(16, 185, 129, 0.1);
-      border: 1px solid rgba(16, 185, 129, 0.3);
-      color: var(--accent);
-      padding: 0.35rem 0.75rem;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-    }
-    .league-bar {
-      background: rgba(15, 23, 42, 0.65);
-      border-bottom: 1px solid var(--border);
-      overflow-x: auto;
-    }
-    .league-bar-inner {
-      max-width: 1040px;
-      margin: 0 auto;
-      padding: 0.6rem 1.25rem;
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
-      white-space: nowrap;
-    }
-    .league-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 700; }
-    .league-link {
-      color: #cbd5e1;
-      text-decoration: none;
-      font-size: 0.82rem;
-      font-weight: 600;
-      padding: 0.3rem 0.7rem;
-      border-radius: 6px;
-      background: rgba(255, 255, 255, 0.04);
-      border: 1px solid transparent;
-      transition: 0.2s;
-    }
-    .league-link:hover { border-color: var(--accent); color: var(--accent); background: rgba(16, 185, 129, 0.08); }
+    body { background: radial-gradient(circle at top center, #111c35 0%, var(--bg) 55%); color: var(--text); min-height: 100vh; }
+    header { position: sticky; top: 0; z-index: 40; backdrop-filter: blur(14px); background: rgba(7, 11, 20, 0.85); border-bottom: 1px solid var(--border); }
+    .header-inner { max-width: 1040px; margin: 0 auto; padding: 0.9rem 1.25rem; display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .logo { font-size: 1.4rem; font-weight: 900; display: flex; align-items: center; gap: 0.5rem; }
+    .logo-badge { background: #10b981; color: #020617; font-size: 0.72rem; padding: 2px 7px; border-radius: 6px; font-weight: 800; }
+    .sync-pill { background: rgba(16, 185, 129, 0.1); border: 1px solid rgba(16, 185, 129, 0.3); color: var(--accent); padding: 0.35rem 0.75rem; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .league-bar { background: rgba(15, 23, 42, 0.65); border-bottom: 1px solid var(--border); overflow-x: auto; }
+    .league-bar-inner { max-width: 1040px; margin: 0 auto; padding: 0.6rem 1.25rem; display: flex; align-items: center; gap: 0.65rem; white-space: nowrap; }
+    .league-link { color: #cbd5e1; text-decoration: none; font-size: 0.82rem; font-weight: 600; padding: 0.3rem 0.7rem; border-radius: 6px; background: rgba(255, 255, 255, 0.04); }
+    .league-link:hover { color: var(--accent); background: rgba(16, 185, 129, 0.1); }
     .container { max-width: 1040px; margin: 0 auto; padding: 1.25rem 1.25rem 4rem; }
     .tabs { display: flex; gap: 0.6rem; overflow-x: auto; padding-bottom: 0.5rem; margin-bottom: 1.25rem; }
-    .tab {
-      background: var(--card);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.55rem 1.15rem;
-      border-radius: 999px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.88rem;
-      transition: all 0.2s ease;
-    }
-    .tab:hover { border-color: rgba(255,255,255,0.3); }
-    .tab.active {
-      background: linear-gradient(135deg, #10b981, #059669);
-      color: #020617;
-      border-color: transparent;
-      box-shadow: 0 4px 16px var(--accent-glow);
-      font-weight: 700;
-    }
+    .tab { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.55rem 1.15rem; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    .tab.active { background: #10b981; color: #020617; border-color: transparent; font-weight: 700; }
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 1.15rem; }
-    .card {
-      background: var(--card);
-      backdrop-filter: blur(10px);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 1.25rem;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-    .card:hover {
-      transform: translateY(-3px);
-      background: var(--card-hover);
-      border-color: rgba(16, 185, 129, 0.45);
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
-    }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 1.25rem; display: flex; flex-direction: column; justify-content: space-between; }
     .card-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
-    .league-pill {
-      background: rgba(255, 255, 255, 0.06);
-      padding: 0.25rem 0.65rem;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 600;
-      color: #cbd5e1;
-    }
-    .status-live {
-      color: var(--live);
-      background: rgba(244, 63, 94, 0.12);
-      border: 1px solid rgba(244, 63, 94, 0.3);
-      padding: 0.2rem 0.6rem;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .league-pill { background: rgba(255, 255, 255, 0.06); padding: 0.25rem 0.65rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; color: #cbd5e1; }
+    .status-live { color: var(--live); background: rgba(244, 63, 94, 0.12); border: 1px solid rgba(244, 63, 94, 0.3); padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.74rem; font-weight: 700; display: flex; align-items: center; gap: 6px; }
     .status-final { color: var(--muted); font-size: 0.76rem; font-weight: 700; }
     .dot { width: 7px; height: 7px; background: var(--live); border-radius: 50%; animation: pulse 1.2s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.35; transform: scale(0.8); } }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
     .team-row { display: flex; justify-content: space-between; align-items: center; margin: 0.6rem 0; }
     .team-info { display: flex; align-items: center; gap: 0.65rem; font-weight: 700; font-size: 1.02rem; }
-    .team-crest {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: linear-gradient(135deg, #334155, #1e293b);
-      border: 1px solid rgba(255,255,255,0.15);
-      display: flex; align-items: center; justify-content: center;
-      font-size: 0.72rem; font-weight: 800; color: #f8fafc;
-      object-fit: cover;
-    }
-    .score { font-variant-numeric: tabular-nums; font-size: 1.15rem; font-weight: 800; color: var(--accent); }
+    .team-crest { width: 28px; height: 28px; border-radius: 50%; background: #1e293b; border: 1px solid rgba(255,255,255,0.15); display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; object-fit: cover; }
+    .score { font-size: 1.15rem; font-weight: 800; color: var(--accent); }
     .match-note { font-size: 0.8rem; color: var(--muted); margin-top: 0.65rem; padding-top: 0.65rem; border-top: 1px solid var(--border); }
-    .report-btn {
-      margin-top: 1rem;
-      display: block;
-      text-align: center;
-      text-decoration: none;
-      background: rgba(15, 23, 42, 0.85);
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.65rem;
-      border-radius: 10px;
-      font-weight: 600;
-      font-size: 0.86rem;
-      transition: 0.2s;
-    }
-    .report-btn:hover {
-      background: var(--accent);
-      color: #020617;
-      border-color: var(--accent);
-      font-weight: 700;
-    }
+    .report-btn { margin-top: 1rem; display: block; text-align: center; text-decoration: none; background: rgba(15, 23, 42, 0.85); color: var(--text); border: 1px solid var(--border); padding: 0.65rem; border-radius: 10px; font-weight: 600; font-size: 0.86rem; }
+    .report-btn:hover { background: var(--accent); color: #020617; font-weight: 700; }
   </style>
 </head>
 <body>
-
   <header>
     <div class="header-inner">
       <div class="logo">WorldLive<span style="color:#10b981;">Scores</span> <span class="logo-badge">LIVE</span></div>
       <div style="display:flex;align-items:center;gap:0.65rem;">
-        <button id="soundToggle" onclick="toggleSound()" style="background:rgba(30,41,59,0.9);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);padding:0.35rem 0.75rem;border-radius:999px;font-size:0.78rem;font-weight:600;cursor:pointer;">
-          🔇 Alerts Off
-        </button>
+        <button id="soundToggle" onclick="toggleSound()" style="background:rgba(30,41,59,0.9);color:#f8fafc;border:1px solid rgba(148,163,184,0.25);padding:0.35rem 0.75rem;border-radius:999px;font-size:0.78rem;font-weight:600;cursor:pointer;">🔇 Alerts Off</button>
         <div class="sync-pill" id="lastUpdated">● Live Feed Active</div>
       </div>
     </div>
     <nav class="league-bar">
       <div class="league-bar-inner">
-        <span class="league-label">Top Leagues:</span>
         <a href="/league/premier-league" class="league-link">🏴󠁧󠁢󠁥󠁮󠁧󠁿 Premier League</a>
         <a href="/league/ipl" class="league-link">🏏 IPL</a>
         <a href="/league/champions-league" class="league-link">🏆 Champions League</a>
         <a href="/league/nba" class="league-link">🏀 NBA</a>
         <a href="/league/icc-cricket" class="league-link">🌍 ICC Cricket</a>
-        <a href="/shop" class="league-link" style="border-color:rgba(16,185,129,0.4);color:#10b981;">🛍️ Fan Shop & Tickets</a>
+        <a href="/shop" class="league-link" style="border:1px solid rgba(16,185,129,0.4);color:#10b981;">🛍️ Fan Shop & Tickets</a>
       </div>
     </nav>
   </header>
@@ -211,9 +68,7 @@
       <button class="tab" data-sport="football">⚽ Football</button>
       <button class="tab" data-sport="cricket">🏏 Cricket</button>
       <button class="tab" data-sport="basketball">🏀 Basketball</button>
-      <button class="tab" data-sport="tennis">🎾 Tennis</button>
     </div>
-
     <div class="grid" id="scoreboardGrid"></div>
   </div>
 
@@ -222,68 +77,65 @@
       <a href="/shop" style="color:#10b981;text-decoration:none;font-weight:600;">Fan Shop & Tickets</a>
       <a href="/about" style="color:#cbd5e1;text-decoration:none;">About</a>
       <a href="/privacy-policy" style="color:#cbd5e1;text-decoration:none;">Privacy Policy</a>
-      <a href="/terms" style="color:#cbd5e1;text-decoration:none;">Terms of Service</a>
+      <a href="/terms" style="color:#cbd5e1;text-decoration:none;">Terms</a>
       <a href="/contact" style="color:#cbd5e1;text-decoration:none;">Contact</a>
     </div>
     <div>© 2026 WorldLiveScores. All rights reserved.</div>
   </footer>
 
   <script>
-    let matches = [];
-    let activeSport = "all";
-    let soundEnabled = false;
-    let previousScores = new Map();
+    let matches = [], activeSport = "all", soundEnabled = false, previousScores = new Map();
 
     function playScoreChime() {
       if (!soundEnabled) return;
       try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AudioCtx();
+        const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const now = ctx.currentTime;
         [587.33, 880].forEach((freq, idx) => {
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "triangle";
-          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+          const osc = ctx.createOscillator(), gain = ctx.createGain();
+          osc.type = "triangle"; osc.frequency.setValueAtTime(freq, now + idx * 0.14);
           gain.gain.setValueAtTime(0.18, now + idx * 0.14);
           gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.14 + 0.45);
-          osc.connect(gain);
-gain.connect(ctx.destination);
-osc.start(now + idx * 0.14);
-osc.stop(now + idx * 0.14 + 0.45);
-});
-} catch (e) {}
-}
-function toggleSound() {
-soundEnabled = !soundEnabled;
-const btn = document.getElementById("soundToggle");
-if (soundEnabled) {
-btn.textContent = "🔔 Alerts On";
-btn.style.borderColor = "#10b981";
-btn.style.color = "#10b981";
-playScoreChime();
-} else {
-btn.textContent = "🔇 Alerts Off";
-btn.style.borderColor = "rgba(148,163,184,0.25)";
-btn.style.color = "#f8fafc";
-}
-}
-function renderCrest(logoUrl, teamName) {
-if (logoUrl) {
-return <img src="${logoUrl}" alt="${teamName}" class="team-crest" onerror="this.style.display='none'" />;
-}
-const initials = (teamName || "TM").slice(0, 2).toUpperCase();
-return <span class="team-crest">${initials}</span>;
-}
-function renderScores() {
-const grid = document.getElementById("scoreboardGrid");
-const filtered = activeSport === "all" ? matches : matches.filter(m => m.sport === activeSport);
-if (!filtered.length) {
-grid.innerHTML = <p style="color:#94a3b8;">Syncing live matches... Add your APISPORTS_KEY and MONGODB_URI in Vercel Environment Variables if this is your first deploy.</p>;
-return;
-}
-grid.innerHTML = filtered.map(match => <div class="card"> <div> <div class="card-top"> <span class="league-pill">${match.league}</span> <span class="${match.isLive ? 'status-live' : 'status-final'}"> ${match.isLive ? '<span class="dot"></span>' : ''}${match.status} </span> </div> <div class="team-row"> <div class="team-info"> ${renderCrest(match.logoA, match.teamA)} <span>${match.teamA}</span> </div> <span class="score">${match.scoreA}</span> </div> <div class="team-row"> <div class="team-info"> ${renderCrest(match.logoB, match.teamB)} <span>${match.teamB}</span> </div> <span class="score">${match.scoreB}</span> </div> <div class="match-note">${match.summary}</div> </div> <a href="/match/${match.id}" class="report-btn">Full Match Report & Timeline →</a> </div>).join("");
-}
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14); osc.stop(now + idx * 0.14 + 0.45);
+        });
+      } catch (e) {}
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById("soundToggle");
+      btn.textContent = soundEnabled ? "🔔 Alerts On" : "🔇 Alerts Off";
+      btn.style.color = soundEnabled ? "#10b981" : "#f8fafc";
+      if (soundEnabled) playScoreChime();
+    }
+
+    function renderCrest(logoUrl, teamName) {
+      if (logoUrl) return `<img src="${logoUrl}" alt="${teamName}" class="team-crest" onerror="this.style.display='none'" />`;
+      return `<span class="team-crest">${(teamName || "TM").slice(0, 2).toUpperCase()}</span>`;
+    }
+
+    function renderScores() {
+      const grid = document.getElementById("scoreboardGrid");
+      const filtered = activeSport === "all" ? matches : matches.filter(m => m.sport === activeSport);
+      if (!filtered.length) {
+        grid.innerHTML = `<p style="color:#94a3b8;">Syncing live matches... Add APISPORTS_KEY and MONGODB_URI in Vercel Environment Variables if this is your first deploy.</p>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(m => `
+        <div class="card">
+          <div>
+            <div class="card-top">
+              <span class="league-pill">${m.league}</span>
+              <span class="${m.isLive ? 'status-live' : 'status-final'}">${m.isLive ? '<span class="dot"></span>' : ''}${m.status}</span>
+            </div>
+            <div class="team-row"><div class="team-info">${renderCrest(m.logoA, m.teamA)}<span>${m.teamA}</span></div><span class="score">${m.scoreA}</span></div>
+            <div class="team-row"><div class="team-info">${renderCrest(m.logoB, m.teamB)}<span>${m.teamB}</span></div><span class="score">${m.scoreB}</span></div>
+            <div class="match-note">${m.summary}</div>
+          </div>
+          <a href="/match/${m.id}" class="report-btn">Full Match Report & Timeline →</a>
+        </div>`).join("");
+    }
 document.getElementById("sportTabs").addEventListener("click", (e) => {
 if (!e.target.classList.contains("tab")) return;
 document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -292,21 +144,25 @@ activeSport = e.target.dataset.sport;
 renderScores();
 });
 async function fetchLiveUpdates() {
-  try {
-    const res = await fetch("/api/live-scores");
-    const data = await res.json();
-    if (data.matches && data.matches.length > 0) {
-      matches = data.matches;
-      renderScores();
-    }
-    document.getElementById("lastUpdated").textContent = `Synced: ${new Date().toLocaleTimeString()}`;
-  } catch (err) {
-    console.error("Failed to sync scores:", err);
-  }
+try {
+const res = await fetch("/api/live-scores");
+const data = await res.json();
+if (data.matches) {
+let changed = false;
+data.matches.forEach(m => {
+const sig = ${m.scoreA}-${m.scoreB};
+if (previousScores.has(m.id) && previousScores.get(m.id) !== sig) changed = true;
+previousScores.set(m.id, sig);
+});
+if (changed) playScoreChime();
+matches = data.matches;
+renderScores();
 }
-
-fetchLiveUpdates(); // Load immediately when page opens
-setInterval(fetchLiveUpdates, 15000); // Check your local server every 15s
-</script>
-</body>
+document.getElementById("lastUpdated").textContent = ● Synced ${new Date().toLocaleTimeString()};
+} catch (err) {}
+}
+fetchLiveUpdates();
+setInterval(fetchLiveUpdates, 20000);
+  </script>
+</head>
 </html>
