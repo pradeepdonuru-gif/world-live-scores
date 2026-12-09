@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WorldLiveScores — Fast Multi-Sport Scores & Reports</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --accent: #10b981;
+      --live: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); line-height: 1.5; }
+    header { background: #020617; padding: 1rem 1.5rem; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; }
+    .logo { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent); }
+    .refresh-badge { font-size: 0.8rem; color: var(--muted); }
+
+    /* Monetization Ad Banner Slot */
+    .ad-slot { max-width: 900px; margin: 1rem auto; background: #162032; border: 1px dashed var(--border); color: var(--muted); text-align: center; padding: 1rem; border-radius: 8px; font-size: 0.85rem; }
+
+    .container { max-width: 900px; margin: 0 auto; padding: 0 1rem 3rem; }
+    .tabs { display: flex; gap: 0.5rem; overflow-x: auto; padding: 0.75rem 0; margin-bottom: 1rem; }
+    .tab { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 0.5rem 1.1rem; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 0.9rem; white-space: nowrap; }
+    .tab.active { background: var(--accent); color: #020617; border-color: var(--accent); }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1rem; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 1.1rem; display: flex; flex-direction: column; justify-content: space-between; }
+    .card-top { display: flex; justify-content: space-between; font-size: 0.78rem; color: var(--muted); margin-bottom: 0.75rem; }
+    .status-live { color: var(--live); font-weight: 700; display: flex; align-items: center; gap: 5px; }
+    .dot { width: 8px; height: 8px; background: var(--live); border-radius: 50%; display: inline-block; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+
+    .team-row { display: flex; justify-content: space-between; align-items: center; margin: 0.4rem 0; font-size: 1.05rem; font-weight: 600; }
+    .score { font-variant-numeric: tabular-nums; font-weight: 800; color: var(--accent); }
+    .report-btn { margin-top: 1rem; width: 100%; background: #0f172a; color: var(--text); border: 1px solid var(--border); padding: 0.55rem; border-radius: 8px; cursor: pointer; font-weight: 600; transition: 0.15s; }
+    .report-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* Instant Score Report Modal */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.75); display: none; align-items: center; justify-content: center; padding: 1rem; z-index: 50; }
+    .modal { background: var(--card); border: 1px solid var(--border); max-width: 500px; width: 100%; border-radius: 12px; padding: 1.5rem; }
+    .modal h2 { font-size: 1.2rem; margin-bottom: 0.25rem; }
+    .modal-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 1rem; }
+    .event-list { list-style: none; border-top: 1px solid var(--border); padding-top: 0.75rem; margin-bottom: 1rem; }
+    .event-list li { padding: 0.4rem 0; border-bottom: 1px solid #283548; font-size: 0.92rem; }
+    .close-btn { background: var(--accent); color: #020617; border: none; padding: 0.6rem 1.2rem; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo">World<span>Live</span>Scores</div>
+    <div class="refresh-badge" id="lastUpdated">Auto-sync: 15s</div>
+  </header>
+
+  <!-- Top Monetization Slot (Paste Google AdSense code here later) -->
+  <div class="ad-slot">
+    Advertisement Banner (728x90 Responsive AdSense Slot)
+  </div>
+
+  <div class="container">
+    <div class="tabs" id="sportTabs">
+      <button class="tab active" data-sport="all">All Sports</button>
+      <button class="tab" data-sport="football">Football</button>
+      <button class="tab" data-sport="cricket">Cricket</button>
+      <button class="tab" data-sport="basketball">Basketball</button>
+      <button class="tab" data-sport="tennis">Tennis</button>
+    </div>
+
+    <div class="grid" id="scoreboardGrid"></div>
+
+    <!-- Bottom Monetization / Affiliate Slot -->
+    <div class="ad-slot" style="margin-top: 2rem;">
+      Sponsored: Watch Live Sports HD — Affiliate Streaming Banner Slot
+    </div>
+  </div>
+
+  <!-- Fast Score Report Modal -->
+  <div class="modal-backdrop" id="reportModal">
+    <div class="modal">
+      <h2 id="modalTitle">Match Report</h2>
+      <div class="modal-meta" id="modalMeta"></div>
+      <ul class="event-list" id="modalEvents"></ul>
+      <button class="close-btn" onclick="closeModal()">Close Score Report</button>
+    </div>
+  </div>
+
+  <script>
+    // Sample live data structure (Replace with real API fetch in production)
+    let matches = [
+      {
+        id: 1,
+        sport: "football",
+        league: "UEFA Champions League",
+        status: "LIVE • 78'",
+        isLive: true,
+        teamA: "Real Madrid",
+        scoreA: "2",
+        teamB: "Arsenal",
+        scoreB: "1",
+        summary: "Real Madrid leads in a high-tempo knockout clash.",
+        events: ["14' Goal — Bukayo Saka (ARS)", "52' Goal — Vinícius Júnior (RMA)", "71' Goal — Jude Bellingham (RMA)"]
+      },
+      {
+        id: 2,
+        sport: "cricket",
+        league: "ICC T20 Series",
+        status: "LIVE • 18.2 Ov",
+        isLive: true,
+        teamA: "India",
+        scoreA: "194/4",
+        teamB: "Australia",
+        scoreB: "178/6",
+        summary: "India needs 17 runs off 10 balls. Run rate required: 10.20.",
+        events: ["Powerplay: IND 62/1", "14.3 Ov: Fifty for Suryakumar Yadav (26 balls)", "17.5 Ov: Wicket — Glenn Maxwell c & b Bumrah"]
+      },
+      {
+        id: 3,
+        sport: "basketball",
+        league: "NBA Regular Season",
+        status: "LIVE • Q4 02:14",
+        isLive: true,
+        teamA: "LA Lakers",
+        scoreA: "112",
+        teamB: "Boston Celtics",
+        scoreB: "109",
+        summary: "Close fourth-quarter battle with 11 lead changes.",
+        events: ["Q1: LAL 28 - 30 BOS", "Q2: LAL 58 - 55 BOS", "Q3: LAL 86 - 84 BOS", "Top Scorer: LeBron James (31 PTS, 9 AST)"]
+      },
+      {
+        id: 4,
+        sport: "tennis",
+        league: "ATP Masters 1000",
+        status: "FINAL",
+        isLive: false,
+        teamA: "Carlos Alcaraz",
+        scoreA: "6  4  7",
+        teamB: "Jannik Sinner",
+        scoreB: "4  6  5",
+        summary: "Alcaraz wins in 3 sets (2h 38m) with 11 aces.",
+        events: ["Set 1: Alcaraz breaks serve in 9th game (6-4)", "Set 2: Sinner dominates baseline rallies (4-6)", "Set 3: Alcaraz converts match point at 6-5 (7-5)"]
+      }
+    ];
+
+    let activeSport = "all";
+
+    function renderScores() {
+      const grid = document.getElementById("scoreboardGrid");
+      const filtered = activeSport === "all" ? matches : matches.filter(m => m.sport === activeSport);
+
+      grid.innerHTML = filtered.map(match => `
+        <div class="card">
+          <div>
+            <div class="card-top">
+              <span>${match.league}</span>
+              <span class="${match.isLive ? 'status-live' : ''}">
+                ${match.isLive ? '<span class="dot"></span>' : ''}${match.status}
+              </span>
+            </div>
+            <div class="team-row">
+              <span>${match.teamA}</span>
+              <span class="score">${match.scoreA}</span>
+            </div>
+            <div class="team-row">
+              <span>${match.teamB}</span>
+              <span class="score">${match.scoreB}</span>
+            </div>
+          </div>
+          <button class="report-btn" onclick="openReport(${match.id})">Instant Score Report →</button>
+        </div>
+      `).join("");
+    }
+
+    function openReport(id) {
+      const match = matches.find(m => m.id === id);
+      if (!match) return;
+      document.getElementById("modalTitle").textContent = `${match.teamA} (${match.scoreA}) vs ${match.teamB} (${match.scoreB})`;
+      document.getElementById("modalMeta").textContent = `${match.league} • ${match.status} — ${match.summary}`;
+      document.getElementById("modalEvents").innerHTML = match.events.map(e => `<li>${e}</li>`).join("");
+      document.getElementById("reportModal").style.display = "flex";
+    }
+
+    function closeModal() {
+      document.getElementById("reportModal").style.display = "none";
+    }
+
+    // Tab switching
+    document.getElementById("sportTabs").addEventListener("click", (e) => {
+      if (!e.target.classList.contains("tab")) return;
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      e.target.classList.add("active");
+      activeSport = e.target.dataset.sport;
+      renderScores();
+    });
+
+    // Example live polling function (Connect your real API endpoint here)
+    async function fetchLiveUpdates() {
+      const now = new Date().toLocaleTimeString();
+      document.getElementById("lastUpdated").textContent = `Synced: ${now}`;
+      /*
+      // PRODUCTION EXAMPLE:
+      const res = await fetch("https://your-backend-cache.com");
+      matches = await res.json();
+      renderScores();
+      */
+    }
+
+    renderScores();
+    setInterval(fetchLiveUpdates, 15000); // Polls every 15 seconds
+  </script>
+</body>
+</html>
